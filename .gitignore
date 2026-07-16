@@ -1,0 +1,4 @@
+# DIPUL/UAS-Geozonendaten (sehr große, datierte Exportdateien)
+# Greift auch für künftig entpackte Versionen in beliebigen Unterordnern.
+UASZones_DEU_*.json
+
