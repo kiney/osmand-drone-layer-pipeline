@@ -1,4 +1,42 @@
+# Python-Bytecode und Caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Test-, Coverage-, Linter- und Type-Checker-Artefakte
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.pyright/
+.ruff_cache/
+.tox/
+.nox/
+
+# Virtuelle Umgebungen und lokale Konfiguration
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+
+# Python-Paketierung und generierte Projektartefakte
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Editor- und Betriebssystemdateien
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
 # DIPUL/UAS-Geozonendaten (sehr große, datierte Exportdateien)
 # Greift auch für künftig entpackte Versionen in beliebigen Unterordnern.
 UASZones_DEU_*.json
-

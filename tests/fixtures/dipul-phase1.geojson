@@ -1,0 +1,109 @@
+{
+  "type": "FeatureCollection",
+  "name": "dipul_phase1_fixture",
+  "metadata": {
+    "validFrom": "2026-07-09T00:00:00Z",
+    "validTo": "2026-08-06T00:00:00Z",
+    "provider": [{"text": "DFS Deutsche Flugsicherung GmbH", "lang": "de-DE"}]
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "simple-agl-m",
+      "geometry": {
+        "type": "MultiPolygon",
+        "layer": {"lower": 0, "lowerReference": "AGL", "upper": 120, "upperReference": "AGL", "uom": "m"},
+        "coordinates": [[[[10.6000, 52.3100], [10.6100, 52.3100], [10.6100, 52.3180], [10.6000, 52.3180], [10.6000, 52.3100]]]]
+      },
+      "properties": {
+        "identifier": "simple-agl-m",
+        "country": "DEU",
+        "name": [{"text": "Hondelage – einfache Testzone", "lang": "de-DE"}, {"text": "Hondelage – simple test zone", "lang": "en-GB"}],
+        "type": "REQ_AUTHORIZATION",
+        "variant": "COMMON",
+        "reason": ["AIR_TRAFFIC"],
+        "otherReasonInfo": [{"text": "Technischer Test – keine Rechtswirkung", "lang": "de-DE"}],
+        "zoneAuthority": [{"purpose": "AUTHORIZATION"}],
+        "extendedProperties": {
+          "externalReference": "simple-agl-m",
+          "links": [{"text": "DIPUL Testlink", "lang": "de-DE", "url": "https://dipul.de/"}],
+          "typeCode": "KONTROLLZONE"
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "overlap-multipolygon-ft",
+      "geometry": {
+        "type": "MultiPolygon",
+        "layer": {"lower": 0, "lowerReference": "AGL", "upper": 2000, "upperReference": "AMSL", "uom": "ft"},
+        "coordinates": [
+          [[[10.6060, 52.3140], [10.6160, 52.3140], [10.6160, 52.3220], [10.6060, 52.3220], [10.6060, 52.3140]]],
+          [[[10.6180, 52.3070], [10.6230, 52.3070], [10.6230, 52.3120], [10.6180, 52.3120], [10.6180, 52.3070]]]
+        ]
+      },
+      "properties": {
+        "identifier": "overlap-multipolygon-ft",
+        "country": "DEU",
+        "name": [{"text": "Hondelage – überlappende Mehrfachzone", "lang": "de-DE"}],
+        "type": "REQ_AUTHORIZATION",
+        "variant": "COMMON",
+        "reason": ["AIR_TRAFFIC", "SENSITIVE"],
+        "otherReasonInfo": [{"text": "Fixture für Überlappung und getrennte Flächen", "lang": "de-DE"}],
+        "zoneAuthority": [{"purpose": "AUTHORIZATION"}],
+        "extendedProperties": {"externalReference": "overlap-multipolygon-ft", "links": [], "typeCode": "FLUGHAFEN"}
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "polygon-with-hole",
+      "geometry": {
+        "type": "MultiPolygon",
+        "layer": {"lower": 0, "lowerReference": "AGL", "upper": 100, "upperReference": "AGL", "uom": "m"},
+        "coordinates": [[
+          [[10.5900, 52.3100], [10.6000, 52.3100], [10.6000, 52.3220], [10.5900, 52.3220], [10.5900, 52.3100]],
+          [[10.5930, 52.3140], [10.5930, 52.3180], [10.5970, 52.3180], [10.5970, 52.3140], [10.5930, 52.3140]]
+        ]]
+      },
+      "properties": {
+        "identifier": "polygon-with-hole",
+        "country": "DEU",
+        "name": [{"text": "Hondelage – Testzone mit Loch", "lang": "de-DE"}],
+        "type": "REQ_AUTHORIZATION",
+        "variant": "COMMON",
+        "reason": ["NATURE"],
+        "otherReasonInfo": [{"text": "Fixture für einen inneren Ring", "lang": "de-DE"}],
+        "zoneAuthority": [{"purpose": "AUTHORIZATION"}],
+        "extendedProperties": {"externalReference": "polygon-with-hole", "links": [], "typeCode": "NATURSCHUTZGEBIET"}
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "unknown-values-multi-name",
+      "geometry": {
+        "type": "MultiPolygon",
+        "layer": {"lower": 50, "lowerReference": "AGL", "upper": 500, "upperReference": "AMSL", "uom": "ft"},
+        "coordinates": [[[[10.6020, 52.3000], [10.6120, 52.3000], [10.6120, 52.3070], [10.6020, 52.3070], [10.6020, 52.3000]]]]
+      },
+      "properties": {
+        "identifier": "unknown-values-multi-name",
+        "country": "DEU",
+        "name": [{"text": "Hondelage – erster Zonenname", "lang": "de-DE"}, {"text": "Hondelage – zweiter Zonenname", "lang": "de-DE"}, {"text": "Hondelage – two zone names", "lang": "en-GB"}],
+        "type": "REQ_AUTHORIZATION",
+        "variant": "FUTURE_VARIANT",
+        "reason": ["FUTURE_REASON"],
+        "otherReasonInfo": [{"text": "Erste Rechtsgrundlage", "lang": "de-DE"}, {"text": "Second legal text", "lang": "en-GB"}],
+        "zoneAuthority": [{"purpose": "AUTHORIZATION"}],
+        "extendedProperties": {
+          "externalReference": "unknown-values-multi-name",
+          "links": [
+            {"text": "Erster Link", "lang": "de-DE", "url": "https://example.invalid/de/1"},
+            {"text": "Zweiter Link", "lang": "de-DE", "url": "https://example.invalid/de/2"},
+            {"text": "English link", "lang": "en-GB", "url": "https://example.invalid/en"}
+          ],
+          "typeCode": "FUTURE_TYPE_CODE"
+        }
+      }
+    }
+  ]
+}

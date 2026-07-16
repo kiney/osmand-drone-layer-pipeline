@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<osmand_types>
+	<category name="uas">
+		<type tag="uas_zone" value="yes" minzoom="6"
+		      nameTags="name,name:de,name:en"/>
+		<type tag="uas_schema" additional="text"/>
+		<type tag="uas_source" additional="text"/>
+		<type tag="uas_source_id" additional="text"/>
+		<type tag="uas_identifier" additional="text"/>
+		<type tag="uas_country" additional="text"/>
+		<type tag="uas_restriction" additional="text"/>
+		<type tag="uas_variant" additional="text"/>
+		<type tag="uas_type_code" additional="text"/>
+		<type tag="uas_reasons" additional="text"/>
+		<type tag="uas_lower" additional="text"/>
+		<type tag="uas_lower_ref" additional="text"/>
+		<type tag="uas_upper" additional="text"/>
+		<type tag="uas_upper_ref" additional="text"/>
+		<type tag="uas_uom" additional="text"/>
+		<type tag="uas_legal:de" additional="text"/>
+		<type tag="uas_legal:en" additional="text"/>
+		<type tag="uas_link:de" additional="text"/>
+		<type tag="uas_link:en" additional="text"/>
+		<type tag="uas_link_text:de" additional="text"/>
+		<type tag="uas_link_text:en" additional="text"/>
+		<type tag="uas_provider" additional="text"/>
+		<type tag="uas_dataset" additional="text"/>
+		<type tag="uas_valid_from" additional="text"/>
+		<type tag="uas_valid_to" additional="text"/>
+	</category>
+</osmand_types>

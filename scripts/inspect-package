@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+WORKSPACE="$(cd "$ROOT/.." && pwd)"
+OBF="${1:-$ROOT/build/phase1/Germany_uas_fixture.obf}"
+mkdir -p "$ROOT/build/inspector-home"
+JAVA_OPTS="-Xms64M -Xmx1G -Duser.home=$ROOT/build/inspector-home" \
+	"$WORKSPACE/tools/OsmAndMapCreator/inspector.sh" -vmap -vmapobjects -zoom=15 "$OBF"

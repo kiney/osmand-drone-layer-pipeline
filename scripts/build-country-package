@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+WORKSPACE="$(cd "$ROOT/.." && pwd)"
+
+export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONDONTWRITEBYTECODE=1
+exec python3 -m drone_layer.cli \
+	--input "$ROOT/tests/fixtures/dipul-phase1.geojson" \
+	--output-dir "$ROOT/build/phase1" \
+	--package-name Germany_uas_fixture \
+	--rendering-types "$ROOT/config/rendering_types.drone.xml" \
+	--mapcreator-dir "$WORKSPACE/tools/OsmAndMapCreator" \
+	--attribution "$ROOT/ED318GJ_E2026-07-09/Quellenvermerk.txt" \
+	--license "$ROOT/ED318GJ_E2026-07-09/Lizenz.txt" \
+	"$@"
