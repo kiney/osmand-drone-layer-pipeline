@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+WORKSPACE="$(cd "$ROOT/.." && pwd)"
+SOURCE_DIR="$ROOT/ED318GJ_E2026-07-09"
+SOURCE="$SOURCE_DIR/UASZones_DEU_2026-07-09_2026-06-17T0000Z.json"
+FIXTURE="$ROOT/build/topology-regression.geojson"
+
+export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONDONTWRITEBYTECODE=1
+
+python3 -m drone_layer.subset \
+	--input "$SOURCE" \
+	--output "$FIXTURE" \
+	--source-id 2Si1hfA \
+	--source-id 0RhIDfA \
+	--source-id 0TT5MfA \
+	--source-id bKQQCgA \
+	--source-id ithWUWA \
+	--source-id bUAajgA \
+	--source-id S3kxZgA \
+	--source-id VxRZCgA \
+	--source-id UUjMZgA \
+	--source-id jGYEQgB \
+	--source-id U7KITgA \
+	--source-id m7YxigA \
+	--source-id tWYyDgA \
+	--source-id 0MBRCgA \
+	--source-id msBKYgA \
+	--source-id luZ-kgA \
+	--source-id zkLGJgA \
+	--source-id rHYUggA \
+	--source-id rWZYYgA \
+	--source-id rEIGagA \
+	--source-id i_QRDgA \
+	--source-id jVDBSgA \
+	--source-id zMRgMWA \
+	--source-id aZUvIgA
+
+common=(
+	--input "$FIXTURE"
+	--rendering-types "$ROOT/config/rendering_types.drone.xml"
+	--mapcreator-dir "$WORKSPACE/tools/OsmAndMapCreator"
+	--attribution "$SOURCE_DIR/Quellenvermerk.txt"
+	--license "$SOURCE_DIR/Lizenz.txt"
+	--audit-samples 12
+)
+
+python3 -m drone_layer.cli \
+	"${common[@]}" \
+	--output-dir "$ROOT/build/topology-regression/baseline" \
+	--package-name Germany_uas_topology_baseline
+
+python3 -m drone_layer.cli \
+	"${common[@]}" \
+	--output-dir "$ROOT/build/topology-regression/normalized" \
+	--package-name Germany_uas_topology_normalized \
+	--mapcreator-topology

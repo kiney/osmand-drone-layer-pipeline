@@ -2,16 +2,20 @@ from __future__ import annotations
 
 import hashlib
 import struct
+import zlib
 from dataclasses import dataclass
 from pathlib import Path
 from typing import BinaryIO, Iterable
 
 from .model import Zone
 from .tags import zone_volume_tags
+from .topology import normalize_polygon_for_mapcreator
 from .validation import BuildStats
 
 
 MAX_ID = (1 << 63) - 1
+MAX_NODES_PER_BLOCK = 50_000
+MAX_REFS_PER_WAY = 50_000
 
 
 def deterministic_id(*parts: object) -> int:
@@ -74,8 +78,9 @@ class _Relation:
 class OsmPbfWriter:
     """Minimal standards-compliant OSM PBF writer for nodes, ways and relations."""
 
-    def __init__(self, path: str | Path) -> None:
+    def __init__(self, path: str | Path, *, mapcreator_topology: bool = False) -> None:
         self.path = Path(path)
+        self.mapcreator_topology = mapcreator_topology
         self.ids: set[int] = set()
         # Generated nodes use the negative namespace, hashed ways/relations positive.
         self.next_node_id = -1
@@ -101,26 +106,8 @@ class OsmPbfWriter:
         with self.path.open("wb") as output:
             self._write_block(output, "OSMHeader", self._header_block())
             for zone in zones:
-                nodes: list[_Node] = []
-                ways: list[_Way] = []
                 relations: list[_Relation] = []
                 for volume_index, volume in enumerate(zone.volumes):
-                    members: list[tuple[int, str]] = []
-                    for polygon_index, polygon in enumerate(volume.geometry):
-                        for ring_index, ring in enumerate(polygon):
-                            way_id = self._reserve(deterministic_id(source_id, zone.country_code, zone.source_zone_id, volume_index, polygon_index, ring_index, "way"))
-                            refs: list[int] = []
-                            # GeoJSON repeats the first point; reuse the first OSM node for closure.
-                            for position in ring[:-1]:
-                                node_id = self.next_node_id
-                                self.next_node_id -= 1
-                                nodes.append(_Node(node_id, float(position[0]), float(position[1])))
-                                refs.append(node_id)
-                            if refs:
-                                refs.append(refs[0])
-                            ways.append(_Way(way_id, refs))
-                            members.append((way_id, "outer" if ring_index == 0 else "inner"))
-                    relation_id = self._reserve(deterministic_id(source_id, zone.country_code, zone.source_zone_id, volume_index, "relation"))
                     tags = zone_volume_tags(
                         zone,
                         volume,
@@ -130,11 +117,99 @@ class OsmPbfWriter:
                         valid_from=valid_from,
                         valid_to=valid_to,
                     )
-                    relations.append(_Relation(relation_id, tags, members))
-                stats.node_count += len(nodes)
-                stats.way_count += len(ways)
-                stats.relation_count += len(relations)
-                self._write_block(output, "OSMData", self._primitive_block(nodes, ways, relations))
+
+                    def write_polygon(polygon: list[list[list[float]]], polygon_index: int) -> list[tuple[int, str]]:
+                        members: list[tuple[int, str]] = []
+                        for ring_index, ring in enumerate(polygon):
+                            role = "outer" if ring_index == 0 else "inner"
+                            nodes: list[_Node] = []
+                            refs: list[int] = []
+                            first_node_id: int | None = None
+                            segment_index = 0
+
+                            def flush_nodes() -> None:
+                                if nodes:
+                                    self._write_block(output, "OSMData", self._primitive_block(nodes, [], []))
+                                    stats.node_count += len(nodes)
+                                    nodes.clear()
+
+                            def write_way(segment_refs: list[int]) -> None:
+                                nonlocal segment_index
+                                way_id = self._reserve(
+                                    deterministic_id(
+                                        source_id,
+                                        zone.country_code,
+                                        zone.source_zone_id,
+                                        volume_index,
+                                        polygon_index,
+                                        ring_index,
+                                        segment_index,
+                                        "way",
+                                    )
+                                )
+                                self._write_block(output, "OSMData", self._primitive_block([], [_Way(way_id, segment_refs)], []))
+                                members.append((way_id, role))
+                                stats.way_count += 1
+                                segment_index += 1
+
+                            # GeoJSON repeats the first point. Large rings are split into
+                            # connected OSM ways so no PrimitiveBlock grows without bound.
+                            for position in ring[:-1]:
+                                node_id = self.next_node_id
+                                self.next_node_id -= 1
+                                if first_node_id is None:
+                                    first_node_id = node_id
+                                nodes.append(_Node(node_id, float(position[0]), float(position[1])))
+                                refs.append(node_id)
+                                if len(nodes) >= MAX_NODES_PER_BLOCK:
+                                    flush_nodes()
+                                if len(refs) >= MAX_REFS_PER_WAY:
+                                    flush_nodes()
+                                    write_way(refs)
+                                    refs = [refs[-1]]
+                            flush_nodes()
+                            if first_node_id is not None:
+                                refs.append(first_node_id)
+                                write_way(refs)
+                        return members
+
+                    if self.mapcreator_topology:
+                        stats.topology_split_relation_count += max(0, len(volume.geometry) - 1)
+                        for polygon_index, polygon in enumerate(volume.geometry):
+                            try:
+                                normalized, adjusted, maximum_inset = normalize_polygon_for_mapcreator(polygon)
+                            except ValueError as error:
+                                raise ValueError(
+                                    f"{zone.source_zone_id}/{volume_index}/{polygon_index}: {error}"
+                                ) from error
+                            stats.topology_adjusted_inner_vertex_count += adjusted
+                            stats.topology_maximum_inset_steps = max(
+                                stats.topology_maximum_inset_steps,
+                                maximum_inset,
+                            )
+                            members = write_polygon(normalized, polygon_index)
+                            relation_id = self._reserve(
+                                deterministic_id(
+                                    source_id,
+                                    zone.country_code,
+                                    zone.source_zone_id,
+                                    volume_index,
+                                    polygon_index,
+                                    "relation",
+                                )
+                            )
+                            relations.append(_Relation(relation_id, tags, members))
+                    else:
+                        members: list[tuple[int, str]] = []
+                        for polygon_index, polygon in enumerate(volume.geometry):
+                            members.extend(write_polygon(polygon, polygon_index))
+                        relation_id = self._reserve(
+                            deterministic_id(source_id, zone.country_code, zone.source_zone_id, volume_index, "relation")
+                        )
+                        relations.append(_Relation(relation_id, tags, members))
+                if relations:
+                    self._write_block(output, "OSMData", self._primitive_block([], [], relations))
+                    stats.relation_count += len(relations)
 
     @staticmethod
     def _header_block() -> bytes:
@@ -189,7 +264,8 @@ class OsmPbfWriter:
 
     @staticmethod
     def _write_block(output: BinaryIO, block_type: str, payload: bytes) -> None:
-        blob = _field_bytes(1, payload)
+        compressed = zlib.compress(payload, level=6)
+        blob = _field_varint(2, len(payload)) + _field_bytes(3, compressed)
         header = _field_bytes(1, block_type.encode("ascii")) + _field_varint(3, len(blob))
         output.write(struct.pack(">I", len(header)))
         output.write(header)

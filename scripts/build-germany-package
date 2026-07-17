@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+WORKSPACE="$(cd "$ROOT/.." && pwd)"
+SOURCE_DIR="$ROOT/ED318GJ_E2026-07-09"
+
+export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONDONTWRITEBYTECODE=1
+exec python3 -m drone_layer.cli \
+	--input "$SOURCE_DIR/UASZones_DEU_2026-07-09_2026-06-17T0000Z.json" \
+	--output-dir "$ROOT/build/phase3" \
+	--package-name Germany_uas_2026-07-09 \
+	--package-id uas-deu-dipul-phase3 \
+	--rendering-types "$ROOT/config/rendering_types.drone.xml" \
+	--mapcreator-dir "$WORKSPACE/tools/OsmAndMapCreator" \
+	--attribution "$SOURCE_DIR/Quellenvermerk.txt" \
+	--license "$SOURCE_DIR/Lizenz.txt" \
+	--heap 8G \
+	--audit-samples 12 \
+	--mapcreator-topology \
+	"$@"

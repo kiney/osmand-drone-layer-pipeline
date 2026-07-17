@@ -16,6 +16,9 @@ class BuildStats:
     node_count: int = 0
     way_count: int = 0
     relation_count: int = 0
+    topology_split_relation_count: int = 0
+    topology_adjusted_inner_vertex_count: int = 0
+    topology_maximum_inset_steps: int = 0
     missing_names: int = 0
     unknown_reasons: set[str] = field(default_factory=set)
     unknown_restrictions: set[str] = field(default_factory=set)
@@ -45,6 +48,9 @@ class BuildStats:
             "nodeCount": self.node_count,
             "wayCount": self.way_count,
             "relationCount": self.relation_count,
+            "topologySplitRelationCount": self.topology_split_relation_count,
+            "topologyAdjustedInnerVertexCount": self.topology_adjusted_inner_vertex_count,
+            "topologyMaximumInsetSteps": self.topology_maximum_inset_steps,
             "missingNames": self.missing_names,
             "unknownReasons": sorted(self.unknown_reasons),
             "unknownRestrictions": sorted(self.unknown_restrictions),

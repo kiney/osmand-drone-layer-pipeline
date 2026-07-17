@@ -79,3 +79,50 @@ the OpenGL `ObfMapObject` selection path rather than the Legacy native path.
 
 If either build fails, save the complete Gradle error output and stop before
 installing an older APK—the already present Legacy APK predates this change.
+
+## 5. Phase 3 full-Germany Legacy performance test
+
+OpenGL remains deferred. First remove or disable the small fixture map in
+**Maps & resources → Local** so it does not add duplicate zones, then copy and
+import the full package:
+
+```bash
+adb push \
+  /home/kiney/dev/osmand/drone-layer/build/phase3/Germany_uas_2026-07-09.obf \
+  /sdcard/Download/Germany_uas_2026-07-09.obf
+```
+
+Before each cold-start measurement, force-stop only the safe Nightly package:
+
+```bash
+adb shell am force-stop net.osmand.dev
+adb shell am start -W \
+  -n net.osmand.dev/net.osmand.plus.activities.MapActivity
+adb shell dumpsys meminfo net.osmand.dev
+```
+
+Record `ThisTime`, `TotalTime`, `WaitTime`, total PSS and total RSS for three
+runs with the full OBF enabled. Temporarily remove the package through OsmAnd's
+local-map UI and repeat three baseline runs.
+
+For frame measurements, reset graphics statistics, interact for at least 30
+seconds, and then save the result:
+
+```bash
+adb shell dumpsys gfxinfo net.osmand.dev reset
+# Pan and pinch-zoom on the phone for at least 30 seconds.
+adb shell dumpsys gfxinfo net.osmand.dev
+```
+
+Repeat at zooms 9, 11, 13 and 15 around:
+
+- Hondelage (`52.3163, 10.6083`);
+- central Berlin (`52.5200, 13.4050`);
+- a rural comparison area (`52.8750, 10.9750`).
+
+For each location/zoom record layer-toggle delay, visible density/readability,
+pan/zoom stutter, short-tap response and whether multi-selection remains
+usable. Also inspect the topology-normalized source zone **Wardersee** around
+`53.9662, 10.4374` (`sourceId=0RhIDfA`) and note whether its touching hole
+appears correctly empty. Do not use the result for flight decisions: passing
+the technical conversion checks is not a legal flight assessment.
